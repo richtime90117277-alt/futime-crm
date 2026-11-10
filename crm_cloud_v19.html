@@ -1081,6 +1081,31 @@ select:focus,input:focus,textarea:focus {
   .bk-info{grid-area:auto;grid-column:1/-1}
   .bk-c-act .b-action-btn{padding:6px 7px;font-size:11px}
 }
+/* 組別／職稱標記、重要客戶 */
+.title-badge{display:inline-block;font-size:10px;font-weight:800;padding:1px 6px;border-radius:5px;margin-right:4px;vertical-align:middle;letter-spacing:.5px}
+.tb-經理{background:#F8D7E3;color:#9C2754}.tb-處長{background:#F5B942;color:#5A3A00}.tb-資顧{background:#CDE8F3;color:#1C5A75}
+.tb-顧問{background:#EFEFEF;color:#444}.tb-協理{background:#E2D9F3;color:#4A2E83}.tb-總監{background:#2C2416;color:#F1DCA0}
+.grp-badge{display:inline-block;font-size:10px;font-weight:800;padding:1px 7px;border-radius:10px;background:var(--navy);color:#fff;margin-left:4px;vertical-align:middle}
+.lead-badge{display:inline-block;font-size:10px;font-weight:800;padding:1px 7px;border-radius:10px;background:linear-gradient(135deg,#E9CF8F,#B8893A);color:#fff;margin-left:4px;vertical-align:middle}
+.star-btn{font-size:18px;line-height:1;cursor:pointer;padding:0 2px;user-select:none;filter:grayscale(1);opacity:.35}
+.star-btn.on{filter:none;opacity:1}
+.staff-grp-h{font-size:13px;font-weight:800;color:var(--navy);padding:.75rem 1rem .4rem;background:var(--cream);border-bottom:1px solid var(--cream2)}
+.staff-ctl{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap;margin-top:.4rem}
+.staff-ctl select{-webkit-appearance:menulist!important;appearance:auto!important;width:auto!important;min-width:0;flex:0 0 auto;padding:.35rem .5rem!important;margin:0!important;border:1px solid #dde3ea;border-radius:6px;font-size:13px!important;font-family:inherit;background:#fff}
+.staff-ctl input[type=checkbox]{width:18px!important;height:18px!important;margin:0!important;padding:0!important;flex:0 0 auto;-webkit-appearance:checkbox!important;appearance:auto!important;accent-color:#B8893A;border-radius:4px!important}
+.staff-ctl label{font-size:12px;white-space:nowrap;margin:0!important;display:flex;align-items:center;gap:3px;cursor:pointer;color:var(--navy);font-weight:700}
+.gv-member{background:#fff;border:1px solid var(--cream2);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:.75rem;overflow:hidden}
+.gv-mhead{display:flex;align-items:center;justify-content:space-between;padding:.85rem 1rem;cursor:pointer;gap:.5rem}
+.gv-mname{font-size:15px;font-weight:800;color:var(--navy)}
+.gv-stats{display:flex;gap:.35rem;flex-wrap:wrap;margin-top:.3rem}
+.gv-stat{font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;background:var(--cream);color:var(--navy)}
+.gv-stat.warn{background:#FDECEA;color:#C62828}.gv-stat.ok{background:#E8F5E9;color:#2E7D32}.gv-stat.star{background:#FFF6D6;color:#8A6420}
+.gv-list{border-top:1px solid var(--cream2);display:none}
+.gv-member.open .gv-list{display:block}
+.gv-cust{display:flex;justify-content:space-between;align-items:center;padding:.6rem 1rem;border-bottom:1px solid var(--cream2);font-size:13px;cursor:pointer;gap:.5rem}
+.gv-cust:last-child{border-bottom:none}
+.gv-cust:hover{background:var(--cream)}
+.ro-banner{background:#EEF2F8;color:#2C4A7A;border-radius:8px;padding:.6rem .8rem;font-size:12px;font-weight:700;margin-bottom:.75rem}
 /* 操作按鈕 */
 .b-action-btn{padding:3px 8px;border-radius:6px;border:1px solid #dde3ea;background:#fff;font-size:11px;cursor:pointer;margin-right:3px;font-family:inherit}
 .b-action-btn:hover{background:var(--cream2)}
@@ -1198,6 +1223,7 @@ function claimSeminarLead() {}
     <button onclick="showPage('booking',this)" id="bookingTab">📅 預約</button>
     <!-- 管理員專用，JS 依權限顯示 -->
     <button onclick="showPage('staffMgmt',this)" id="staffTab" style="display:none">👥 業務</button>
+    <button onclick="showPage('groupView',this)" id="groupTab" style="display:none">👥 我的組</button>
     <button onclick="showPage('followupJournal',this)" id="journalTab" style="display:none">📝 日誌</button>
     <button onclick="showPage('bossDashboard',this)" id="bossTab" style="display:none">🧠 決策</button>
   </nav>
@@ -1736,6 +1762,7 @@ function claimSeminarLead() {}
           <button class="funnel-chip funnel-chip-hot" onclick="setFunnelFilter('pendingConsult',this)">🔥 待約諮詢</button>
           <button class="funnel-chip" onclick="setFunnelFilter('consulted',this)">✅ 已諮詢</button>
           <button class="funnel-chip" onclick="setFunnelFilter('closed',this)">🏆 已成交</button>
+          <button class="funnel-chip" onclick="setFunnelFilter('star',this)">⭐ 重要客戶</button>
         </div>
         <div style="padding:.75rem 1.5rem;border-bottom:1px solid var(--cream2);display:flex;align-items:center;justify-content:space-between">
           <span id="listCount" style="font-size:13px;color:var(--text-muted)">載入中...</span>
@@ -1847,6 +1874,18 @@ function claimSeminarLead() {}
       </div>
     </div>
 
+    <!-- 組長：我的組（唯讀查看組員）-->
+    <div id="groupView" class="page">
+      <div class="card">
+        <div class="card-header"><div class="card-icon">👥</div><h3 id="gvTitle">我的組</h3></div>
+        <div class="card-body">
+          <div style="font-size:12px;color:var(--text-muted);margin-bottom:.75rem">只能查看自己組員的客戶（唯讀）；自己的客戶請到「📋 列表」編輯。點組員可展開客戶。</div>
+          <div id="gvSummary"></div>
+          <div id="gvMembers"><div class="empty-state"><div class="empty-icon">👥</div>載入中...</div></div>
+        </div>
+      </div>
+    </div>
+
     <!-- CLAUDE AI -->
     
   </div>
@@ -1899,9 +1938,11 @@ function claimSeminarLead() {}
 
 var API_URL_KEY = 'futime_api_url';
 // v22：更新為最新 GAS deployment URL
-var HARDCODED_API_URL = 'https://script.google.com/macros/s/AKfycbxPExuVTXkz8ucGXscubiypyrWL_qqu53mlp8U_ggyz4kHUT1-bf29IVAFLEmlwnP85/exec';
+// 2026/11/10：改用最新部署（含通知、組別、重要客戶）
+var HARDCODED_API_URL = 'https://script.google.com/macros/s/AKfycbyb5-1foZAesaWrwdRxVI48LCfBuBeNVBOx2Zp0Pgf2BesALrvqyhR2Ymwd4cT1EKs/exec';
 var currentUser = null, currentRole = null;
 var customers = [];
+var STAFF_INFO = {}, currentLead = false, currentGroup = '', groupData = null;   // 組別／職稱／組長
 var MANAGERS = ['總經理','CRM營運長','知識長','AI訓練長'];
 var DEFAULT_SALES = ['阮智偉','廖一龍','鄭采崴','張書菡','王鈞志','吳玉如','商國泰','郭淑真','高亞琦','陳淑美','侯明智','許亞茵','林紫君','黃中興','黃彥程','劉常裕','莊環蔭','廉海桃'];
 var SALES = [];
@@ -1961,9 +2002,11 @@ function syncStaffFromBackend() {
     callAPI({ action: 'getStaffList' }, function(res) {
       if (res && res.success && res.sales) {
         SALES = res.sales.filter(function(s){ return BUILTIN_REMOVED.indexOf(s) === -1; });
+        if (res.staff) { STAFF_INFO = {}; res.staff.forEach(function(x){ STAFF_INFO[x.name] = x; }); }
         saveSalesList();
         rebuildSalesSelects();
         renderStaffList();
+        applyLeadState();
       }
     });
   } catch(e) {}
@@ -2002,23 +2045,127 @@ function removeStaff(name) {
   });
 }
 
+var TITLE_OPTIONS = ['顧問','資顧','經理','處長','協理','總監'];
+var GROUP_OPTIONS = ['A組','B組'];
+function titleBadge(name) {
+  var t = STAFF_INFO[name] && STAFF_INFO[name].title;
+  return t ? '<span class="title-badge tb-'+t+'">'+t+'</span>' : '';
+}
+function groupOptionsHtml() {
+  return '<optgroup label="── 依組別 ──">' + GROUP_OPTIONS.map(function(g){ return '<option value="__grp:'+g+'">👥 '+g+'全部</option>'; }).join('') + '</optgroup>';
+}
 function renderStaffList() {
   var con = document.getElementById('staffList');
   if (!con) return;
   if (!SALES.length) { con.innerHTML='<div class="empty-state"><div class="empty-icon">👤</div>尚無業務名單</div>'; return; }
-  con.innerHTML = SALES.map(function(name, i) {
-    var hasPwd = PASSWORDS[name] ? '🔑 已設密碼' : '⚠️ 未設密碼';
-    var pwdColor = PASSWORDS[name] ? 'color:#2e7d52' : 'color:var(--danger)';
-    return '<div style="display:flex;align-items:center;justify-content:space-between;padding:.875rem 1rem;border-bottom:1px solid var(--cream2);gap:.5rem;flex-wrap:wrap">'
-      +'<div style="display:flex;align-items:center;gap:.75rem">'
-      +'<div style="width:32px;height:32px;background:linear-gradient(135deg,var(--navy),var(--navy-light));border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-size:12px;font-weight:700;flex-shrink:0">'+(i+1)+'</div>'
-      +'<div><span style="font-weight:600;color:var(--navy)">'+name+'</span>'
-      +'<span style="font-size:11px;margin-left:.5rem;'+pwdColor+'">'+hasPwd+'</span></div></div>'
-      +'<div style="display:flex;gap:.5rem">'
-      +'<button onclick="promptChangePassword(\''+name+'\')" style="background:#e3f0fb;color:#1565c0;border:1px solid #b3d4f5;padding:.35rem .75rem;border-radius:6px;cursor:pointer;font-size:12px;font-family:inherit;white-space:nowrap">🔑 改密碼</button>'
-      +'<button onclick="removeStaff(\''+name+'\')" style="background:var(--danger-bg);color:var(--danger);border:1px solid #f5c6c3;padding:.35rem .75rem;border-radius:6px;cursor:pointer;font-size:12px;font-family:inherit;white-space:nowrap">移除</button>'
-      +'</div></div>';
+  var groups = GROUP_OPTIONS.concat(['']);
+  var idx = 0;
+  con.innerHTML = groups.map(function(g) {
+    var list = SALES.filter(function(n){ var gi = (STAFF_INFO[n] && STAFF_INFO[n].group) || ''; return g ? gi === g : GROUP_OPTIONS.indexOf(gi) === -1; });
+    if (!list.length) return '';
+    return '<div class="staff-grp-h">'+(g ? '👥 '+g : '未分組')+'　'+list.length+' 人</div>' + list.map(function(name) {
+      idx++;
+      var info = STAFF_INFO[name] || {};
+      var safe = name.replace(/'/g, "\\'");
+      var tSel = '<select onchange="saveStaffInfo(\''+safe+'\')" id="st_t_'+idx+'"><option value="">職稱</option>' + TITLE_OPTIONS.map(function(t){ return '<option'+(info.title===t?' selected':'')+'>'+t+'</option>'; }).join('') + '</select>';
+      var gSel = '<select onchange="saveStaffInfo(\''+safe+'\')" id="st_g_'+idx+'"><option value="">未分組</option>' + GROUP_OPTIONS.map(function(x){ return '<option'+(info.group===x?' selected':'')+'>'+x+'</option>'; }).join('') + '</select>';
+      var lChk = '<label><input type="checkbox" id="st_l_'+idx+'" onchange="saveStaffInfo(\''+safe+'\')"'+(info.lead?' checked':'')+'> 👑 組長（可看組員）</label>';
+      return '<div style="padding:.75rem 1rem;border-bottom:1px solid var(--cream2)" data-staff="'+name+'" data-idx="'+idx+'">'
+        +'<div style="display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap">'
+        +'<div style="display:flex;align-items:center;gap:.5rem">'+titleBadge(name)+'<span style="font-weight:700;color:var(--navy)">'+name+'</span>'+(info.lead?'<span class="lead-badge">👑 組長</span>':'')+'</div>'
+        +'<div style="display:flex;gap:.4rem">'
+        +'<button onclick="promptChangePassword(\''+safe+'\')" style="background:#e3f0fb;color:#1565c0;border:1px solid #b3d4f5;padding:.3rem .65rem;border-radius:6px;cursor:pointer;font-size:12px;font-family:inherit;white-space:nowrap">🔑 改密碼</button>'
+        +'<button onclick="removeStaff(\''+safe+'\')" style="background:var(--danger-bg);color:var(--danger);border:1px solid #f5c6c3;padding:.3rem .65rem;border-radius:6px;cursor:pointer;font-size:12px;font-family:inherit;white-space:nowrap">移除</button>'
+        +'</div></div>'
+        +'<div class="staff-ctl">'+gSel+tSel+lChk+'</div>'
+        +'</div>';
+    }).join('');
   }).join('');
+}
+function saveStaffInfo(name) {
+  var rows = document.querySelectorAll('[data-staff]'), row = null;
+  for (var k = 0; k < rows.length; k++) if (rows[k].getAttribute('data-staff') === name) row = rows[k];
+  if (!row) return;
+  var i = row.getAttribute('data-idx');
+  var group = document.getElementById('st_g_'+i).value, title = document.getElementById('st_t_'+i).value, lead = document.getElementById('st_l_'+i).checked;
+  if (lead && !group) { alert('請先選「組別」，組長才知道要看哪一組。'); document.getElementById('st_l_'+i).checked = false; return; }
+  STAFF_INFO[name] = { name: name, group: group, title: title, lead: lead };
+  callAPI({ action: 'setStaffInfo', user: name, group: group, title: title, lead: lead, operator: currentUser }, function(res) {
+    if (res && res.success) { showToast('✅ 已更新 '+name+'：'+(group||'未分組')+(title?'・'+title:'')+(lead?'・組長':'')); renderStaffList(); rebuildSalesSelects(); }
+    else showToast('❌ 更新失敗：'+(res && res.error ? res.error : '請確認雲端連線'));
+  });
+}
+
+// ── 組長狀態：有組別＋組長勾選 → 顯示「我的組」頁籤 ──
+function applyLeadState() {
+  var me = currentUser && STAFF_INFO[currentUser];
+  currentLead = !!(me && me.lead && me.group && currentRole !== 'manager');
+  currentGroup = currentLead ? me.group : '';
+  var t = document.getElementById('groupTab');
+  if (t) { t.style.display = currentLead ? '' : 'none'; t.textContent = currentLead ? '👥 '+currentGroup : '👥 我的組'; }
+}
+function loadGroupView() {
+  var box = document.getElementById('gvMembers');
+  if (!currentLead) { if (box) box.innerHTML = '<div class="empty-state">你目前沒有組長權限</div>'; return; }
+  if (box) box.innerHTML = '<div class="empty-state"><div class="empty-icon">👥</div>載入中...</div>';
+  callAPI({ action: 'getGroupCustomers', user: currentUser }, function(res) {
+    if (!res || !res.success) { if (box) box.innerHTML = '<div class="empty-state">載入失敗：'+((res&&res.error)||'請確認雲端連線')+'</div>'; return; }
+    groupData = res;
+    renderGroupView();
+  });
+}
+function gvDaysSince(c) {
+  var t = null, u = String(c.updatedAt || '');
+  var m = u.match(/(\d{4})\/(\d{1,2})\/(\d{1,2})\s*(上午|下午)?\s*(\d{1,2})?/);
+  if (m) { var h = +(m[5]||0); if (m[4]==='下午' && h<12) h+=12; t = new Date(+m[1], +m[2]-1, +m[3], h); }
+  else if (u) { t = new Date(u); if (isNaN(t)) t = null; }
+  if (!t) { var n = parseInt(c.id, 10); t = isNaN(n) ? null : new Date(n); }
+  return t ? Math.max(0, Math.floor((Date.now() - t) / 86400000)) : null;
+}
+function renderGroupView() {
+  var d = groupData; if (!d) return;
+  document.getElementById('gvTitle').textContent = '👥 ' + d.group + '・組員狀態';
+  var by = {}; d.members.forEach(function(m){ by[m.name] = []; });
+  d.customers.forEach(function(c){ (by[c.salesPerson] = by[c.salesPerson] || []).push(c); });
+  var tot = d.customers.filter(isActive).length, stuckAll = 0, starAll = 0, wk = 0;
+  var cards = d.members.slice().sort(function(a,b){ return a.name === currentUser ? -1 : b.name === currentUser ? 1 : 0; }).map(function(m, mi) {
+    var L = by[m.name] || [], act = L.filter(isActive);
+    var upd7 = act.filter(function(c){ var x = gvDaysSince(c); return x !== null && x <= 7; }).length;
+    var stuck = act.filter(function(c){ var x = gvDaysSince(c); return c.starred && x !== null && x >= 7; }).length;
+    var stars = act.filter(function(c){ return c.starred; }).length;
+    var days = act.map(gvDaysSince).filter(function(x){ return x !== null; });
+    var last = days.length ? Math.min.apply(null, days) : null;
+    stuckAll += stuck; starAll += stars; if (upd7) wk++;
+    var rows = act.slice().sort(function(a,b){ return (b.starred?1:0)-(a.starred?1:0) || (gvDaysSince(b)||0)-(gvDaysSince(a)||0); }).map(function(c) {
+      var dd = gvDaysSince(c), risk = (c.starred && dd !== null && dd >= 7) ? 'critical' : '';
+      return '<div class="gv-cust" onclick="showDetail(\''+c.id+'\')"><div><b>'+(c.starred?'⭐ ':'')+c.customerName+'</b> <span style="color:var(--text-muted);font-size:11px">'+STAGE_NAMES[stageOf(c)]+'</span></div>'
+        +'<div style="font-size:11px;font-weight:700;white-space:nowrap;color:'+(risk==='critical'?'#C62828':'var(--text-muted)')+'">'+(dd!==null?dd+' 天沒更新':'—')+'</div></div>';
+    }).join('') || '<div class="gv-cust" style="cursor:default;color:var(--text-muted)">沒有進行中的客戶</div>';
+    return '<div class="gv-member" id="gvm_'+mi+'"><div class="gv-mhead" onclick="document.getElementById(\'gvm_'+mi+'\').classList.toggle(\'open\')">'
+      +'<div><div class="gv-mname">'+titleBadge(m.name)+m.name+(m.name===currentUser?' <span class="lead-badge">我</span>':'')+'</div>'
+      +'<div class="gv-stats"><span class="gv-stat">進行中 '+act.length+'</span>'
+      +'<span class="gv-stat '+(upd7?'ok':'warn')+'">7天內更新 '+upd7+'</span>'
+      +(stuck?'<span class="gv-stat warn">⭐ 待跟進 '+stuck+'</span>':'')
+      +(stars?'<span class="gv-stat star">⭐ '+stars+'</span>':'')
+      +'<span class="gv-stat">最後更新 '+(last===null?'—':last===0?'今天':last+'天前')+'</span></div></div>'
+      +'<div style="color:var(--text-muted);font-size:18px">›</div></div><div class="gv-list">'+rows+'</div></div>';
+  }).join('');
+  document.getElementById('gvSummary').innerHTML = '<div class="gv-stats" style="margin-bottom:.9rem"><span class="gv-stat">組員 '+d.members.length+' 人</span><span class="gv-stat">進行中客戶 '+tot+'</span><span class="gv-stat ok">本週有更新 '+wk+' 人</span>'+(stuckAll?'<span class="gv-stat warn">⭐ 待跟進 '+stuckAll+'</span>':'')+(starAll?'<span class="gv-stat star">⭐ 重要 '+starAll+'</span>':'')+'</div>';
+  document.getElementById('gvMembers').innerHTML = cards || '<div class="empty-state">這組還沒有組員</div>';
+}
+
+// ── ⭐ 重要客戶 ──
+function toggleStar(id) {
+  var c = customers.find(function(x){ return String(x.id) === String(id); });
+  if (!c) return;
+  if (!(currentRole === 'manager' || c.salesPerson === currentUser)) { showToast('只能標記自己的客戶'); return; }
+  var on = !c.starred;
+  c.starred = on ? '⭐' : '';
+  renderCustomers();
+  callAPI({ action: 'setStar', id: id, value: on, operator: currentUser }, function(res) {
+    if (res && res.success) showToast(on ? '⭐ 已標記為重要客戶' : '已取消重要客戶');
+    else { c.starred = on ? '' : '⭐'; renderCustomers(); showToast('❌ 失敗：'+((res&&res.error)||'請確認雲端連線')); }
+  });
 }
 
 function promptChangePassword(name) {
@@ -2044,13 +2191,16 @@ function rebuildSalesSelects() {
   // 更新篩選器
   var fs = document.getElementById('filterSales');
   if (fs) {
-    fs.innerHTML = '<option value="">全部業務</option>'+SALES.map(function(s){ return '<option>'+s+'</option>'; }).join('');
+    var _fv = fs.value;
+    fs.innerHTML = '<option value="">全部業務</option>'+SALES.map(function(s){ return '<option>'+s+'</option>'; }).join('') + groupOptionsHtml();
+    fs.value = _fv;
   }
 }
 
 // ── 取得 API URL（優先 localStorage 自訂網址、其次 HARDCODED）──
 // v22：加入已知舊版壞網址黑名單，自動清除避免殘留
 var KNOWN_BAD_URLS = [
+  'AKfycbxPExuVTXkz8ucGXscubiypyrWL_qqu53mlp8U_ggyz4kHUT1-bf29IVAFLEmlwnP85',
   'AKfycbycQXNmY6eSF2LHpLgIUxufpCyfIVU4jSSbWipt2NhhIhPRn5R_5NN_nYJgvpPOGk63',
   'AKfycbyt8tcy6pORzZ1nc0HP4YVLV-AY1tOuahJWjhmWQ2VBTSZPLZe2qgBzZgczbDQTVsPI'
 ];
@@ -2256,6 +2406,8 @@ function enterApp() {
   loadBookings();
   // 登入後初始化智偉哥浮動按鈕
   if (typeof zwInit === 'function') zwInit();
+  applyLeadState();
+  syncStaffFromBackend();
   pushSync();
 }
 
@@ -2269,7 +2421,7 @@ function pushEnv() {
 }
 function pushBtnShow(show) { var b = document.getElementById('pushBtn'); if (b) b.style.display = show ? '' : 'none'; }
 // 通知功能固定走這個部署（推播通知.gs 所在的最新版本）
-var PUSH_API_URL = 'https://script.google.com/macros/s/AKfycbyb5-1foZAesaWrwdRxVI48LCfBuBeNVBOx2Zp0Pgf2BesALrvqyhR2Ymwd4cT1EKs/exec';
+var PUSH_API_URL = HARDCODED_API_URL;
 function pushApi(payload) {
   return fetch(PUSH_API_URL, { method: 'POST', body: JSON.stringify(payload), headers: { 'Content-Type': 'text/plain' } })
     .then(function (r) { return r.json(); })
@@ -2326,6 +2478,7 @@ function logout() {
     }
   } catch (e) {}
   currentUser = null; currentRole = null; customers = [];
+  currentLead = false; currentGroup = ''; groupData = null; applyLeadState();
   _rescueAlertShownThisSession = false;
   // ── 清除持久化登入狀態 ──
   try { localStorage.removeItem(SESSION_KEY); } catch(e) {}
@@ -2353,6 +2506,7 @@ function initApp() {
     var fs = document.getElementById('filterSales');
     fs.innerHTML = '<option value="">全部業務</option>';
     SALES.forEach(function(s){ fs.innerHTML += '<option>'+s+'</option>'; });
+    fs.innerHTML += groupOptionsHtml();
     document.getElementById('reportsTab').style.display = '';
     document.getElementById('staffTab').style.display = '';   // 管理員看業務管理
     // 日誌 tab 已廢棄，改用備註欄記錄跟進
@@ -3668,6 +3822,12 @@ function daysSinceUpdate(c) {
     }
   } catch(e) {}
 
+  // 4. 最後一次編輯存檔時間（後端 AB 欄）
+  try {
+    var _u = String(c.updatedAt || ''), _m = _u.match(/(\d{4})\/(\d{1,2})\/(\d{1,2})\s*(上午|下午)?\s*(\d{1,2})?/);
+    if (_m) { var _h = +(_m[5]||0); if (_m[4]==='下午' && _h<12) _h+=12; if (_m[4]==='上午' && _h===12) _h=0; candidates.push(new Date(+_m[1], +_m[2]-1, +_m[3], _h)); }
+  } catch(e) {}
+
   // 取候選中最新的日期
   if (candidates.length > 0) {
     candidates.sort(function(a,b){ return b - a; });
@@ -3729,6 +3889,13 @@ function calcRescueAlerts() {
     var days = daysSinceUpdate(c);
     var prob = calcCloseProb(c);
     var stage = stageOf(c);
+
+    // 2026/11/10：只提醒「⭐ 重要客戶」超過 7 天沒更新，其他舊規則停用
+    if (c.starred && days >= 7) {
+      alerts.push({ type: 'a', icon: '⭐', customer: c, days: days, prob: prob,
+        reason: '重要客戶，已 ' + days + ' 天沒跟進', urgency: days });
+    }
+    return;
 
     // ── 規則 A：A級客戶（≥70%）超過7天 ──
     if (prob >= 70 && days >= RESCUE_ALERT_THRESHOLD.A) {
@@ -3811,7 +3978,7 @@ function renderRescueAlertPanel(alerts, targetId) {
     el.style.display = 'none';
     return;
   }
-  var typeLabels = { a: '🔴 A級未跟進', b: '🟠 成交卡關', c: '🟡 新名單未聯繫' };
+  var typeLabels = { a: '⭐ 重要客戶', b: '🟠 成交卡關', c: '🟡 新名單未聯繫' };
   var counts = { a: 0, b: 0, c: 0 };
   alerts.forEach(function(a) { counts[a.type]++; });
   var summaryParts = [];
@@ -3823,7 +3990,7 @@ function renderRescueAlertPanel(alerts, targetId) {
   el.innerHTML =
     '<div class="alert-panel">' +
       '<div class="alert-panel-head">' +
-        '<h4>🚨 今日需要行動 <span class="alert-panel-badge">' + alerts.length + ' 位客戶</span></h4>' +
+        '<h4>⭐ 重要客戶該跟進了 <span class="alert-panel-badge">' + alerts.length + ' 位</span></h4>' +
         '<span style="font-size:11px;color:rgba(255,255,255,.7)">' + summaryParts.join('　') + '</span>' +
       '</div>' +
       '<div class="alert-panel-body">' +
@@ -3840,7 +4007,7 @@ function showRescueAlertPopup(alerts) {
   _rescueAlertShownThisSession = true;
 
   var subtitle = document.getElementById('rescueAlertSubtitle');
-  if (subtitle) subtitle.textContent = '共 ' + alerts.length + ' 位客戶需要今日行動';
+  if (subtitle) subtitle.textContent = '共 ' + alerts.length + ' 位重要客戶超過 7 天沒更新';
 
   var body = document.getElementById('rescueAlertModalBody');
   if (body) body.innerHTML = alerts.map(function(a) { return buildAlertItemHtml(a, false); }).join('');
@@ -5661,7 +5828,8 @@ function renderCustomers() {
   var sr = (document.getElementById('searchInput').value || '').toLowerCase();
   var ftl = document.getElementById('filterTimeline') ? document.getElementById('filterTimeline').value : '';
   var fvw = document.getElementById('filterViewing') ? document.getElementById('filterViewing').value : '';
-  if (fs) mc = mc.filter(function(c){ return c.salesPerson === fs; });
+  if (fs && fs.indexOf('__grp:') === 0) { var _g = fs.slice(6); mc = mc.filter(function(c){ return STAFF_INFO[c.salesPerson] && STAFF_INFO[c.salesPerson].group === _g; }); }
+  else if (fs) mc = mc.filter(function(c){ return c.salesPerson === fs; });
   if (fst) mc = mc.filter(function(c){ return stageOf(c) === parseInt(fst); });
   if (ftl) mc = mc.filter(function(c){ return c.buyingTimeline === ftl; });
   if (fvw) mc = mc.filter(function(c){ return c.viewingStatus === fvw; });
@@ -5676,6 +5844,7 @@ function renderCustomers() {
   else if (_funnelFilter === 'pendingConsult') mc = mc.filter(function(c){ return isSemF(c) && !isConsultedF(c) && isActive(c); });
   else if (_funnelFilter === 'consulted')mc = mc.filter(isConsultedF);
   else if (_funnelFilter === 'closed')   mc = mc.filter(function(c){ return !isActive(c); });
+  else if (_funnelFilter === 'star')     mc = mc.filter(function(c){ return !!c.starred; });
   else if (_funnelFilter === 'recent') {
     var cutoff = new Date(); cutoff.setDate(cutoff.getDate() - 14);
     mc = mc.filter(function(c){
@@ -5694,7 +5863,7 @@ function renderCustomers() {
       return db - da;
     });
   } else {
-    mc.sort(function(a,b){ return calcCloseProb(b) - calcCloseProb(a); });
+    mc.sort(function(a,b){ return ((b.starred?1:0) - (a.starred?1:0)) || (calcCloseProb(b) - calcCloseProb(a)); });
   }
   var countLabel = (_funnelFilter === 'recent') ? '🆕 近14天新增 ' : '共 ';
   document.getElementById('listCount').textContent = countLabel + mc.length + ' 筆';
@@ -5702,7 +5871,8 @@ function renderCustomers() {
   if (!mc.length) { con.innerHTML='<div class="empty-state"><div class="empty-icon">🔍</div>沒有符合的客戶</div>'; return; }
   con.innerHTML = mc.map(function(c){
     var s = stageOf(c);
-    var manInfo = currentRole==='manager' ? '<div class="customer-meta">👤 '+c.salesPerson+'</div>' : '';
+    var manInfo = currentRole==='manager' ? '<div class="customer-meta">👤 '+titleBadge(c.salesPerson)+c.salesPerson+((STAFF_INFO[c.salesPerson]&&STAFF_INFO[c.salesPerson].group)?'<span class="grp-badge">'+STAFF_INFO[c.salesPerson].group+'</span>':'')+'</div>' : '';
+    var starHtml = '<span class="star-btn'+(c.starred?' on':'')+'" title="重要客戶" onclick="event.stopPropagation();toggleStar(\''+c.id+'\')">⭐</span>';
     var prob = isActive(c) ? calcCloseProb(c) : null;
     var probBadge = '';
     if (prob !== null) {
@@ -5742,7 +5912,7 @@ function renderCustomers() {
     }
 
     return '<div class="customer-item" onclick="showDetail(\''+c.id.toString()+'\')">' +
-      '<div class="customer-head"><span class="customer-name">'+c.customerName+'</span><span style="display:flex;gap:.375rem;align-items:center;flex-wrap:wrap">'+newLeadTag+semTag+consultTag+riskBadge+'</span></div>'+
+      '<div class="customer-head"><span class="customer-name">'+starHtml+' '+c.customerName+'</span><span style="display:flex;gap:.375rem;align-items:center;flex-wrap:wrap">'+newLeadTag+semTag+consultTag+riskBadge+'</span></div>'+
       manInfo+
       '<div class="customer-meta">📞 '+(c.contactInfo||'—')+' ｜ '+(c.salesPerson||'未指定')+'</div>'+
       '</div>';
@@ -5861,7 +6031,8 @@ function buildDimItem(label, pct, color, val) {
 
 function showDetail(id) {
   var sid = id.toString();
-  var c = customers.find(function(x){ return x.id && x.id.toString()===sid; });
+  var c = customers.find(function(x){ return x.id && x.id.toString()===sid; })
+       || (groupData && groupData.customers || []).find(function(x){ return x.id && x.id.toString()===sid; });
   if (!c) { console.log('找不到id='+sid); return; }
   var s = stageOf(c);
   document.getElementById('modalTitle').textContent = c.customerName+' — '+STAGE_NAMES[s];
@@ -5903,6 +6074,10 @@ function showDetail(id) {
   document.getElementById('modalBody').innerHTML = rows.filter(function(r){ return r[1]; }).map(function(r){
     return '<div class="detail-row"><div class="detail-label">'+r[0]+'</div><div class="detail-value">'+r[1]+'</div></div>';
   }).join('') ;  // 智偉哥建議區塊已移除
+  if (!(currentRole==='manager' || c.salesPerson===currentUser)) {
+    document.getElementById('modalBody').insertAdjacentHTML('afterbegin', '<div class="ro-banner">👁 組員客戶（唯讀）・負責業務：'+titleBadge(c.salesPerson)+c.salesPerson+'</div>');
+  }
+  if (c.starred) document.getElementById('modalTitle').textContent = '⭐ ' + document.getElementById('modalTitle').textContent;
   // 非同步載入「智偉哥建議」區塊（不阻塞 modal 開啟）
   // loadConsultantAdvice 已停用
   var sid = c.id.toString();
@@ -6391,6 +6566,7 @@ function showPage(name, btn) {
   if (name === 'leaderboard') renderAllLeaderboards();
   if (name === 'followupJournal') initJournalPage();
   if (name === 'booking') loadBookings(); // 每次切換頁籤都重新載入
+  if (name === 'groupView') loadGroupView();
 }
 
 // ══════════════════════════════════════════════
@@ -7623,7 +7799,7 @@ function showToast(msg) {
   <div class="rescue-alert-modal">
     <div class="rescue-alert-head">
       <div>
-        <h3>🚨 今日需要救援的客戶</h3>
+        <h3>⭐ 重要客戶該跟進了</h3>
         <p id="rescueAlertSubtitle">系統偵測到以下客戶需要立即行動</p>
       </div>
       <button class="rescue-alert-close" onclick="closeRescueAlertPopup()">✕</button>
