@@ -2046,29 +2046,37 @@ function removeStaff(name) {
 }
 
 var TITLE_OPTIONS = ['顧問','資顧','經理','處長','協理','總監'];
-var GROUP_OPTIONS = ['A組','B組'];
+var GROUP_OPTIONS = ['A組','B組'];   // 預設組別；新組別由「＋ 新增組別」建立
+var _extraGroups = [];
+// 目前所有組別 = 預設 + 已有人被分到的組 + 剛新增還沒人的組
+function getGroups() {
+  var g = GROUP_OPTIONS.slice();
+  Object.keys(STAFF_INFO).forEach(function(n){ var x = STAFF_INFO[n] && STAFF_INFO[n].group; if (x && g.indexOf(x) === -1) g.push(x); });
+  _extraGroups.forEach(function(x){ if (g.indexOf(x) === -1) g.push(x); });
+  return g;
+}
 function titleBadge(name) {
   var t = STAFF_INFO[name] && STAFF_INFO[name].title;
   return t ? '<span class="title-badge tb-'+t+'">'+t+'</span>' : '';
 }
 function groupOptionsHtml() {
-  return '<optgroup label="── 依組別 ──">' + GROUP_OPTIONS.map(function(g){ return '<option value="__grp:'+g+'">👥 '+g+'全部</option>'; }).join('') + '</optgroup>';
+  return '<optgroup label="── 依組別 ──">' + getGroups().map(function(g){ return '<option value="__grp:'+g+'">👥 '+g+'全部</option>'; }).join('') + '</optgroup>';
 }
 function renderStaffList() {
   var con = document.getElementById('staffList');
   if (!con) return;
   if (!SALES.length) { con.innerHTML='<div class="empty-state"><div class="empty-icon">👤</div>尚無業務名單</div>'; return; }
-  var groups = GROUP_OPTIONS.concat(['']);
+  var allG = getGroups(), groups = allG.concat(['']);
   var idx = 0;
   con.innerHTML = groups.map(function(g) {
-    var list = SALES.filter(function(n){ var gi = (STAFF_INFO[n] && STAFF_INFO[n].group) || ''; return g ? gi === g : GROUP_OPTIONS.indexOf(gi) === -1; });
+    var list = SALES.filter(function(n){ var gi = (STAFF_INFO[n] && STAFF_INFO[n].group) || ''; return g ? gi === g : allG.indexOf(gi) === -1; });
     if (!list.length) return '';
     return '<div class="staff-grp-h">'+(g ? '👥 '+g : '未分組')+'　'+list.length+' 人</div>' + list.map(function(name) {
       idx++;
       var info = STAFF_INFO[name] || {};
       var safe = name.replace(/'/g, "\\'");
       var tSel = '<select onchange="saveStaffInfo(\''+safe+'\')" id="st_t_'+idx+'"><option value="">職稱</option>' + TITLE_OPTIONS.map(function(t){ return '<option'+(info.title===t?' selected':'')+'>'+t+'</option>'; }).join('') + '</select>';
-      var gSel = '<select onchange="saveStaffInfo(\''+safe+'\')" id="st_g_'+idx+'"><option value="">未分組</option>' + GROUP_OPTIONS.map(function(x){ return '<option'+(info.group===x?' selected':'')+'>'+x+'</option>'; }).join('') + '</select>';
+      var gSel = '<select onchange="saveStaffInfo(\''+safe+'\')" id="st_g_'+idx+'"><option value="">未分組</option>' + allG.map(function(x){ return '<option'+(info.group===x?' selected':'')+'>'+x+'</option>'; }).join('') + '<option value="__new__">＋ 新增組別…</option></select>';
       var lChk = '<label><input type="checkbox" id="st_l_'+idx+'" onchange="saveStaffInfo(\''+safe+'\')"'+(info.lead?' checked':'')+'> 👑 組長（可看組員）</label>';
       return '<div style="padding:.75rem 1rem;border-bottom:1px solid var(--cream2)" data-staff="'+name+'" data-idx="'+idx+'">'
         +'<div style="display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap">'
@@ -2088,6 +2096,13 @@ function saveStaffInfo(name) {
   if (!row) return;
   var i = row.getAttribute('data-idx');
   var group = document.getElementById('st_g_'+i).value, title = document.getElementById('st_t_'+i).value, lead = document.getElementById('st_l_'+i).checked;
+  if (group === '__new__') {
+    var nm = (prompt('新組別名稱（例如：C組、桃園組）：') || '').trim();
+    if (!nm) { renderStaffList(); return; }
+    if (nm.indexOf('__') === 0) { alert('名稱不能用底線開頭'); renderStaffList(); return; }
+    if (_extraGroups.indexOf(nm) === -1) _extraGroups.push(nm);
+    group = nm;
+  }
   if (lead && !group) { alert('請先選「組別」，組長才知道要看哪一組。'); document.getElementById('st_l_'+i).checked = false; return; }
   STAFF_INFO[name] = { name: name, group: group, title: title, lead: lead };
   callAPI({ action: 'setStaffInfo', user: name, group: group, title: title, lead: lead, operator: currentUser }, function(res) {
