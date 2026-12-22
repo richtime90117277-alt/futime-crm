@@ -1062,14 +1062,14 @@
     </div>
     <div class="meta-sep"></div>
     <div class="meta-item">
-      <div class="meta-label">報名費用</div>
-      <div class="meta-value">600</div>
-      <div class="meta-sub">兩人同行 NT$1,000</div>
+      <div class="meta-label">酌收場地清潔費</div>
+      <div class="meta-value">300</div>
+      <div class="meta-sub">新台幣 / 每人</div>
     </div>
   </div>
   <div class="hero-cta">
     <button class="btn-primary" onclick="scrollToForm()">立即預約席位</button>
-    <div class="price-hint">名額有限，<strong>兩人同行省 200 元</strong>，歡迎揪好友一起來</div>
+    <div class="price-hint">名額有限，<strong>每人僅酌收場地清潔費 300 元</strong>，歡迎揪好友一起來</div>
   </div>
   <div class="scroll-indicator">
     <div class="scroll-line"></div>
@@ -1272,13 +1272,13 @@
 
 <!-- ══════════════ PRICING ══════════════ -->
 <section class="section fade-in-section">
-  <div class="section-label">報名費用</div>
-  <h2 class="section-title" style="text-align:center;">透明定價，<em>零隱藏費用</em></h2>
+  <div class="section-label">場地清潔費</div>
+  <h2 class="section-title" style="text-align:center;">僅酌收<em>場地清潔費</em></h2>
 
   <div class="pricing-grid">
     <div class="price-card">
       <div class="price-type">單人票</div>
-      <div class="price-amount">600</div>
+      <div class="price-amount">300</div>
       <div class="price-currency">新台幣 / 人</div>
       <ul class="price-features">
         <li>全程研討會入場</li>
@@ -1288,8 +1288,8 @@
     <div class="price-card featured">
       <div class="price-badge">✦ 最多人選擇</div>
       <div class="price-type">雙人同行</div>
-      <div class="price-amount">1,000</div>
-      <div class="price-currency">新台幣 / 2人（省 NT$200）</div>
+      <div class="price-amount">600</div>
+      <div class="price-currency">新台幣 / 2人（每人 300）</div>
       <ul class="price-features">
         <li>兩人全程入場</li>
         <li>現場Q&A諮詢</li>
@@ -1379,11 +1379,11 @@
         <div class="ticket-toggle">
           <button class="ticket-option active" onclick="selectTicket(this, 'single')" id="ticketSingle">
             單人票
-            <span class="ticket-price">NT$ 600</span>
+            <span class="ticket-price">NT$ 300</span>
           </button>
           <button class="ticket-option ticket-sep" onclick="selectTicket(this, 'double')" id="ticketDouble">
             雙人同行
-            <span class="ticket-price">NT$ 1,000</span>
+            <span class="ticket-price">NT$ 600</span>
           </button>
         </div>
       </div>
@@ -1573,7 +1573,7 @@
       姓名: name,
       電話: phone,
       場次: date,
-      票種: ticketType === 'double' ? '雙人同行 NT$1,000' : '單人票 NT$600',
+      票種: ticketType === 'double' ? '雙人同行 NT$600' : '單人票 NT$300',
       同行者: companion || '-',
       // 「來源」含完整資料，舊版 Apps Script 也收得到；其餘欄位供新版分欄
       來源: [salesName ? '業務:' + salesName : '', gender, age, area, source || '-'].filter(Boolean).join('｜'),
