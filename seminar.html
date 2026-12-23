@@ -1305,7 +1305,7 @@
   <div style="text-align:center;">
     <div class="section-label" style="text-align:center;">立即報名</div>
     <h2 class="section-title" style="text-align:center;">預約你的<em>席位</em></h2>
-    <p class="section-desc" style="text-align:center; margin:0 auto 0;">點擊下方按鈕，前往刷卡頁面完成報名。名額有限，請盡早確認席位。</p>
+    <p class="section-desc" style="text-align:center; margin:0 auto 0;">填寫下方資料即可完成報名，費用於活動當天現場繳交。名額有限，請盡早確認席位。</p>
   </div>
 
   <div class="form-container" id="formContainer">
@@ -1401,15 +1401,15 @@
           <option value="other">其他</option>
         </select>
       </div>
-      <button class="form-submit" onclick="submitForm()">前往刷卡報名 →</button>
-      <p class="form-note">付款完成即確認報名 · 如有疑問歡迎透過 LINE 聯繫我們</p>
+      <button class="form-submit" id="submitBtn" onclick="submitForm()">送出報名 →</button>
+      <p class="form-note">費用於活動當天現場繳交 · 如有疑問歡迎透過 LINE 聯繫我們</p>
     </div>
 
     <div class="success-msg" id="successMsg">
       <div class="success-icon">✦</div>
       <div class="success-title">報名成功！</div>
       <p style="color:rgba(250,250,248,0.6); line-height:1.9; font-size:14px;">
-        感謝您的報名，我們的顧問將在 24 小時內與您聯繫確認場次及付款資訊。<br><br>
+        感謝您的報名，以下是您的場次資訊：<br><br><span id="successInfo" style="color:#E8C96A;"></span><br><br>
         期待在研討會上與您相見，讓我們一起打造屬於你的資產系統。
       </p>
       <div style="margin-top:32px; font-size:12px; color:var(--gold); letter-spacing:2px;">富時代機構</div>
@@ -1435,7 +1435,7 @@
         <div>
           <div style="font-size:11px;letter-spacing:2px;color:#E8C96A;margin-bottom:6px;">🟠 單月場 — 富時代（桃園中壢）</div>
           <div class="venue-name" style="font-size:18px;">富時代機構 桃園會議室</div>
-          <div class="venue-address">桃園市中壢區領航北路218號<br>🚉 高鐵桃園站步行可達</div>
+          <div class="venue-address">桃園市中壢區領航北路二段218號<br>🚉 高鐵桃園站步行可達</div>
         </div>
       </div>
     </div>
@@ -1459,18 +1459,15 @@
 <script>
   // ── Dates ──
   const seminarDates = [
-    { date: '2026/06/13', day: '六', taipei: true },
-    { date: '2026/07/18', day: '六', taipei: false },
-    { date: '2026/08/22', day: '六', taipei: true },
-    { date: '2026/09/19', day: '六', taipei: false },
-    { date: '2026/10/24', day: '六', taipei: true },
-    { date: '2026/11/14', day: '六', taipei: false },
-    { date: '2026/12/19', day: '六', taipei: true },
+    { date: '2027/01/16', day: '六', taipei: false },
+    { date: '2027/02/20', day: '六', taipei: true },
+    { date: '2027/03/13', day: '六', taipei: false },
+    { date: '2027/04/10', day: '六', taipei: true },
   ];
   
   const venues = {
     taipei: { name: '台北大安會場', address: '台北市大安區敦化南路二段2號6樓之一' },
-    taoyuan: { name: '桃園中壢會場', address: '桃園市中壢區領航北路218號' }
+    taoyuan: { name: '桃園中壢會場', address: '桃園市中壢區領航北路二段218號' }
   };
 
   function formatDateChip(d) {
@@ -1587,14 +1584,25 @@
 
     const SHEET_URL = 'https://script.google.com/macros/s/AKfycbwQZDaPu3RehOgFdbpNJJPWwUcsJFmtE0CCBS61QafcbQphPJ560UC03oMHKCm0aUZ-/exec';
 
-    // 用 image beacon 方式送出（不受 CORS 限制）
-    const img = new Image();
-    img.src = SHEET_URL + '?' + params.toString();
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.textContent = '送出中…';
 
-    // 稍等一下確保送出，再跳轉
-    setTimeout(() => {
-      window.location.href = 'https://richtimes.tw/product/conference/';
-    }, 800);
+    // 連線成功才顯示報名成功；連線失敗則請客人重送
+    fetch(SHEET_URL + '?' + params.toString(), { mode: 'no-cors' }).then(() => {
+      const picked = seminarDates.find(d => d.date === date);
+      const v = picked.taipei ? venues.taipei : venues.taoyuan;
+      const fee = ticketType === 'double' ? '600 元（兩人）' : '300 元';
+      document.getElementById('successInfo').innerHTML =
+        `${date}（${picked.day}）下午 2:00<br>${v.name}<br>${v.address}<br>場地清潔費 ${fee}，請於現場繳交`;
+      document.getElementById('registrationForm').style.display = 'none';
+      document.getElementById('successMsg').style.display = 'block';
+      document.getElementById('formContainer').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }).catch(() => {
+      btn.disabled = false;
+      btn.textContent = '送出報名 →';
+      alert('連線失敗，報名尚未送出，請再試一次。');
+    });
   }
 
   // ── Scroll to form ──
